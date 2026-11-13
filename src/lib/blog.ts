@@ -59,6 +59,10 @@ const topicConfig: Record<string, Omit<BlogTopic, 'slug'>> = {
         label: '力扣题',
         description: 'LeetCode problems, algorithm notes, and solution write-ups.',
     },
+    'math-algorithms': {
+        label: '数学与算法原理',
+        description: '记录纯数学推导、算法推导与证明，梳理定义、假设和推理过程。',
+    },
     'Fault-Tolerance-system': {
         label: '容错系统复习',
         description: '有关容错系统的知识和题目',

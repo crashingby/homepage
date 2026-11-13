@@ -75,6 +75,7 @@ export function BlogIndexPage() {
     const uncategorized = showGroups ? filtered.filter((post) => !post.category) : []
     const sortLabel = showGroups ? '按分类浏览'
         : activeCategory?.series ? '按系列顺序' : '按时间排序'
+    const isEmptyTopic = Boolean(activeTopic && !activeCategory && !posts.length && !query)
 
     return (
         <section className="page blog-index">
@@ -214,13 +215,13 @@ export function BlogIndexPage() {
                         </div>
                     ) : <PostList posts={filtered} headingLevel={3} /> : (
                         <div className="empty-state">
-                            <Icon name="search" size={32} />
-                            <h3>还没找到这篇笔记</h3>
-                            <p>试试更短的关键词，或者切换到其他分类。</p>
+                            <Icon name={isEmptyTopic ? 'book' : 'search'} size={32} />
+                            <h3>{isEmptyTopic ? '这个专题还在整理中' : '还没找到这篇笔记'}</h3>
+                            <p>{isEmptyTopic ? activeTopic?.description : '试试更短的关键词，或者切换到其他分类。'}</p>
                             {query ? (
                                 <button className="secondary-button" onClick={() => updateQuery('')}>清空搜索</button>
                             ) : (
-                                <Link className="secondary-button" to={{ pathname: topicSlug ? `/blog/topic/${topicSlug}` : '/blog', search: categorySearch() }}>查看全部笔记</Link>
+                                <Link className="secondary-button" to={{ pathname: isEmptyTopic ? '/blog' : topicSlug ? `/blog/topic/${topicSlug}` : '/blog', search: categorySearch() }}>查看全部笔记</Link>
                             )}
                         </div>
                     )}
