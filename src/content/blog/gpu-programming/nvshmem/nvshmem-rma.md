@@ -212,7 +212,7 @@ __device__ void nvshmemx_quiet_warp(void);
 __device__ void nvshmemx_quiet_block(void);
 ```
 
-翻开 `src/include/device/nvshmemx_defines.h`（838–860 行），它们的实现非常干净，核心就是一个**“夹心三明治”结构**：
+翻开 `src/include/device/nvshmemx_defines.h`（838–860 行），它们的实现非常干净，核心就是一个 **“夹心三明治”结构**：
 
 ```cpp
 // 以 block 版为例；warp 版把 THREADGROUP_BLOCK 换成 THREADGROUP_WARP
