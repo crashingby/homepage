@@ -4,7 +4,7 @@ const projects = [
     {
         title: 'GEMM 迭代优化',
         status: '已完成',
-        desc: '沿着共享内存、异步拷贝与 Tensor Core 的路径，逐版本探索矩阵乘的性能边界。',
+        desc: '用共享内存、异步拷贝和 Tensor Core 逐步优化 CUDA 矩阵乘法。',
         tags: ['CUDA', 'Tensor Core'],
         href: 'https://gitee.com/hxy21211319/gemm-reseach',
     },
@@ -18,7 +18,7 @@ const projects = [
     {
         title: 'AI 推理服务系统',
         status: '进行中',
-        desc: '把 C++ 后端与 AI 部署连接起来，探索推理服务的工程实现。',
+        desc: '用 C++ 开发后端并部署模型，提供推理服务。',
         tags: ['C++', 'AI Serving'],
         href: 'https://gitee.com/hxy21211319/InferenceServers',
     },
@@ -27,20 +27,12 @@ const projects = [
 export function ProjectPreview() {
     return (
         <section className="scroll-mt-24 space-y-6" id="projects">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-line-strong pb-4">
-                <div>
-                    <p className="px-eyebrow">HARDWARE_MODULES // PROJECTS</p>
-                    <h2 className="mt-2 font-pixel text-2xl text-ink sm:text-3xl">
-                        动手做的事
-                    </h2>
-                </div>
-                <span className="font-pixel text-xs text-ink-faint">
-                    FROM_THEORY_TO_SILICON
-                </span>
-            </div>
+            <h2 className="border-b-[3px] border-line-strong pb-4 font-pixel text-2xl text-ink sm:text-3xl">
+                项目
+            </h2>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                {projects.map((project, index) => {
+                {projects.map((project) => {
                     const ongoing = project.status === '进行中'
                     return (
                         <a
@@ -51,10 +43,7 @@ export function ProjectPreview() {
                             rel="noreferrer"
                         >
                             <div>
-                                <div className="flex items-center justify-between border-b-2 border-line bg-panel-2 px-4 py-2 font-pixel text-xs">
-                                    <span className="text-ink-faint">
-                                        MOD_0{index + 1}
-                                    </span>
+                                <div className="flex items-center justify-end border-b-2 border-line bg-panel-2 px-4 py-2 font-pixel text-xs">
                                     <span
                                         className={`inline-flex items-center gap-1.5 ${ongoing ? 'text-amber' : 'text-signal'}`}
                                     >

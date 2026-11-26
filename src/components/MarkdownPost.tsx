@@ -554,8 +554,7 @@ export const MarkdownPost = memo(function MarkdownPost({
             <ReactMarkdown
                 components={{
                     a: MarkdownLink,
-                    blockquote:
-                        mode === 'interview' ? InterviewBlockquote : undefined,
+                    ...(mode === 'interview' && { blockquote: InterviewBlockquote }),
                     code: CodeBlock,
                     h1: createHeading(1, headingIdsByLine, hiddenHeadingId),
                     h2: createHeading(2, headingIdsByLine),

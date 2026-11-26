@@ -27,13 +27,8 @@ export function Nav() {
                     <span className="px-frame px-frame-thin px-solid grid h-9 w-9 place-items-center font-display text-[11px] text-signal group-hover:bg-signal group-hover:text-on-signal sm:h-10 sm:w-10">
                         cb
                     </span>
-                    <span className="hidden flex-col sm:flex">
-                        <span className="font-pixel text-sm leading-tight text-ink group-hover:text-signal">
-                            Crashing By
-                        </span>
-                        <span className="font-mono text-[10px] tracking-wider text-ink-faint">
-                            SYS://PCB_NOTEBOOK
-                        </span>
+                    <span className="hidden font-pixel text-sm leading-tight text-ink group-hover:text-signal sm:inline">
+                        Crashing By
                     </span>
                 </NavLink>
 

@@ -4,31 +4,23 @@ import { Icon } from './Icon'
 
 export function PostList({
     posts,
-    numbered = false,
     headingLevel = 2,
 }: {
     posts: BlogPost[]
-    numbered?: boolean
     headingLevel?: 2 | 3 | 4
 }) {
     const Heading = `h${headingLevel}` as const
     return (
         <div className="grid grid-cols-1 gap-4">
-            {posts.map((post, index) => (
+            {posts.map((post) => (
                 <article
                     className="px-frame px-frame-thin px-solid px-hover group grid grid-cols-1 gap-3 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-start sm:gap-5 sm:p-5"
                     key={post.path}
                 >
                     <div className="flex items-center justify-between sm:block">
-                        {numbered ? (
-                            <span className="inline-grid h-10 w-10 place-items-center bg-screen font-display text-xs text-signal shadow-[inset_0_0_0_2px_var(--c-line-strong)] group-hover:shadow-[inset_0_0_0_2px_var(--c-signal)]">
-                                {String(index + 1).padStart(2, '0')}
-                            </span>
-                        ) : (
-                            <span className="inline-grid h-9 w-9 place-items-center bg-panel-2 text-signal shadow-[inset_0_0_0_2px_var(--c-line)] group-hover:bg-signal group-hover:text-on-signal">
-                                <Icon name="file" size={16} />
-                            </span>
-                        )}
+                        <span className="inline-grid h-9 w-9 place-items-center bg-panel-2 text-signal shadow-[inset_0_0_0_2px_var(--c-line)] group-hover:bg-signal group-hover:text-on-signal">
+                            <Icon name="file" size={16} />
+                        </span>
                         <Link
                             className="inline-grid h-8 w-8 place-items-center text-ink-faint hover:text-signal sm:hidden"
                             to={post.path}
