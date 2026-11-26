@@ -1,0 +1,235 @@
+/* ------------------------------------------------------------------
+ * Interview "Across-the-Screen Dialogue" styles
+ * Turns interview markdown chapters into a live remote terminal /
+ * CRT video-call conversation without altering document parsing.
+ * ---------------------------------------------------------------- */
+@layer components {
+    .chat-monitor {
+        position: relative;
+        background: var(--c-screen);
+        box-shadow:
+            0 -3px 0 0 var(--c-line-strong),
+            0 3px 0 0 var(--c-line-strong),
+            -3px 0 0 0 var(--c-line-strong),
+            3px 0 0 0 var(--c-line-strong),
+            0 0 0 6px var(--c-panel-solid),
+            0 0 0 9px var(--c-line),
+            12px 12px 0 0 var(--c-shadow);
+    }
+
+    .chat-signal-line {
+        height: 4px;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--c-signal) 0 8px,
+            transparent 8px 14px
+        );
+        animation: chat-signal-flow 1.4s steps(6, end) infinite;
+    }
+
+    @keyframes chat-signal-flow {
+        from {
+            background-position: 0 0;
+        }
+        to {
+            background-position: 28px 0;
+        }
+    }
+
+    /* Chat message bubbles rendered from interview blockquotes ---- */
+    .chat-msg {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        margin: 22px 0 26px;
+    }
+
+    .chat-msg-candidate {
+        flex-direction: row-reverse;
+    }
+
+    .chat-avatar {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        background: var(--c-panel-2);
+        box-shadow:
+            0 -2px 0 0 var(--c-line-strong),
+            0 2px 0 0 var(--c-line-strong),
+            -2px 0 0 0 var(--c-line-strong),
+            2px 0 0 0 var(--c-line-strong);
+    }
+
+    .chat-msg-interviewer .chat-avatar {
+        box-shadow:
+            0 -2px 0 0 var(--c-hot),
+            0 2px 0 0 var(--c-hot),
+            -2px 0 0 0 var(--c-hot),
+            2px 0 0 0 var(--c-hot);
+    }
+
+    .chat-msg-candidate .chat-avatar {
+        box-shadow:
+            0 -2px 0 0 var(--c-signal),
+            0 2px 0 0 var(--c-signal),
+            -2px 0 0 0 var(--c-signal),
+            2px 0 0 0 var(--c-signal);
+    }
+
+    .chat-bubble-wrap {
+        flex: 1;
+        min-width: 0;
+        max-width: 92%;
+    }
+
+    .chat-msg-candidate .chat-bubble-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .chat-sender {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-family: var(--font-pixel);
+        font-size: 12px;
+        line-height: 1;
+        -webkit-font-smoothing: none;
+    }
+
+    .chat-msg-interviewer .chat-sender {
+        color: var(--c-hot);
+    }
+
+    .chat-msg-candidate .chat-sender {
+        color: var(--c-signal);
+    }
+
+    .chat-bubble {
+        position: relative;
+        width: 100%;
+        padding: 16px 20px;
+        color: var(--c-ink);
+        background: var(--c-panel-solid);
+        font-size: 0.96em;
+        line-height: 1.85;
+    }
+
+    .chat-bubble > :first-child {
+        margin-top: 0;
+    }
+
+    .chat-bubble > :last-child {
+        margin-bottom: 0;
+    }
+
+    .chat-msg-interviewer .chat-bubble {
+        background: color-mix(in srgb, var(--c-hot) 8%, var(--c-panel-solid));
+        box-shadow:
+            0 -3px 0 0 var(--c-hot),
+            0 3px 0 0 var(--c-hot),
+            -3px 0 0 0 var(--c-hot),
+            3px 0 0 0 var(--c-hot),
+            5px 5px 0 0 var(--c-shadow);
+    }
+
+    /* Pixel speech-bubble pointer on the left for interviewer */
+    .chat-msg-interviewer .chat-bubble::before {
+        content: '';
+        position: absolute;
+        left: -9px;
+        top: 12px;
+        width: 6px;
+        height: 10px;
+        background: var(--c-hot);
+        box-shadow: 3px 0 0 0 var(--c-panel-solid);
+    }
+
+    .chat-msg-candidate .chat-bubble {
+        background: color-mix(in srgb, var(--c-signal) 8%, var(--c-panel-solid));
+        box-shadow:
+            0 -3px 0 0 var(--c-signal),
+            0 3px 0 0 var(--c-signal),
+            -3px 0 0 0 var(--c-signal),
+            3px 0 0 0 var(--c-signal),
+            5px 5px 0 0 var(--c-shadow);
+    }
+
+    /* Pixel speech-bubble pointer on the right for candidate */
+    .chat-msg-candidate .chat-bubble::before {
+        content: '';
+        position: absolute;
+        right: -9px;
+        top: 12px;
+        width: 6px;
+        height: 10px;
+        background: var(--c-signal);
+        box-shadow: -3px 0 0 0 var(--c-panel-solid);
+    }
+
+    /* Dialogue room heading overrides inside interview markdown --- */
+    .interview-chat-body .markdown-body {
+        padding-top: 8px;
+    }
+
+    .interview-chat-body .markdown-body h2 {
+        margin: 44px 0 22px;
+        padding: 10px 16px;
+        font-size: 20px;
+        color: var(--c-volt);
+        background: color-mix(in srgb, var(--c-volt) 9%, var(--c-panel-2));
+        box-shadow:
+            inset 4px 0 0 var(--c-volt),
+            inset 0 -2px 0 var(--c-line);
+    }
+
+    .interview-chat-body .markdown-body h3 {
+        margin: 34px 0 14px;
+        padding: 6px 0 8px 18px;
+        border-bottom: 2px dashed var(--c-line);
+        font-size: 17px;
+    }
+
+    .interview-chat-body .markdown-body h4 {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 22px 0 12px;
+        padding: 4px 10px;
+        color: var(--c-amber);
+        background: color-mix(in srgb, var(--c-amber) 10%, var(--c-panel-2));
+        box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c-amber) 35%, transparent);
+        font-family: var(--font-pixel);
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    .interview-chat-body .markdown-body h4::before {
+        content: '▸';
+        color: var(--c-amber);
+    }
+
+    @media (max-width: 700px) {
+        .chat-msg {
+            gap: 10px;
+        }
+        .chat-avatar {
+            width: 34px;
+            height: 34px;
+        }
+        .chat-avatar svg {
+            width: 24px;
+            height: 24px;
+        }
+        .chat-bubble-wrap {
+            max-width: 100%;
+        }
+        .chat-bubble {
+            padding: 12px 14px;
+        }
+    }
+}

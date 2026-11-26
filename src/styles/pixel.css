@@ -1,0 +1,396 @@
+/* ------------------------------------------------------------------
+ * Pixel UI primitives
+ * Notched pixel borders are built from four hard box-shadows (one per
+ * side) so the corners stay "missing", like an 8-bit sprite.
+ * ---------------------------------------------------------------- */
+@layer components {
+    .font-pixel,
+    .font-display {
+        -webkit-font-smoothing: none;
+        -moz-osx-font-smoothing: unset;
+        font-smooth: never;
+        letter-spacing: 0;
+    }
+
+    .px-frame {
+        --px: 3px;
+        --frame: var(--c-line-strong);
+        --drop: transparent;
+        --dx: 0px;
+        --dy: 0px;
+        position: relative;
+        margin: var(--px);
+        background: var(--c-panel);
+        box-shadow:
+            0 calc(-1 * var(--px)) 0 0 var(--frame),
+            0 var(--px) 0 0 var(--frame),
+            calc(-1 * var(--px)) 0 0 0 var(--frame),
+            var(--px) 0 0 0 var(--frame),
+            var(--dx) var(--dy) 0 0 var(--drop);
+    }
+
+    .px-frame-thin {
+        --px: 2px;
+    }
+
+    .px-solid {
+        background: var(--c-panel-solid);
+    }
+
+    .px-drop {
+        --drop: var(--c-shadow);
+        --dx: 7px;
+        --dy: 7px;
+    }
+
+    .px-hover {
+        transition:
+            transform 90ms steps(2, end),
+            box-shadow 90ms steps(2, end),
+            background-color 90ms steps(2, end);
+    }
+    .px-hover:hover,
+    .px-hover:focus-visible {
+        --frame: var(--c-signal);
+        --drop: var(--c-shadow);
+        --dx: 8px;
+        --dy: 8px;
+        transform: translate(-3px, -3px);
+    }
+    .px-hover:active {
+        --dx: 0px;
+        --dy: 0px;
+        transform: translate(2px, 2px);
+    }
+
+    /* Buttons ---------------------------------------------------- */
+    .px-btn {
+        --px: 3px;
+        --frame: var(--c-ink);
+        --btn-bg: var(--c-signal);
+        --btn-fg: var(--c-on-signal);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 42px;
+        margin: var(--px);
+        padding: 0 18px;
+        border: 0;
+        color: var(--btn-fg);
+        background: var(--btn-bg);
+        font-family: var(--font-pixel);
+        font-size: 12px;
+        line-height: 1;
+        white-space: nowrap;
+        -webkit-font-smoothing: none;
+        box-shadow:
+            0 calc(-1 * var(--px)) 0 0 var(--frame),
+            0 var(--px) 0 0 var(--frame),
+            calc(-1 * var(--px)) 0 0 0 var(--frame),
+            var(--px) 0 0 0 var(--frame),
+            inset -3px -3px 0 0 rgb(0 0 0 / 0.28),
+            inset 3px 3px 0 0 rgb(255 255 255 / 0.28),
+            6px 6px 0 0 var(--c-shadow);
+        transition: transform 80ms steps(2, end);
+    }
+    .px-btn:hover {
+        transform: translate(-2px, -2px);
+        filter: brightness(1.08);
+    }
+    .px-btn:active,
+    .px-btn[aria-pressed='true'] {
+        transform: translate(3px, 3px);
+        box-shadow:
+            0 calc(-1 * var(--px)) 0 0 var(--frame),
+            0 var(--px) 0 0 var(--frame),
+            calc(-1 * var(--px)) 0 0 0 var(--frame),
+            var(--px) 0 0 0 var(--frame),
+            inset 3px 3px 0 0 rgb(0 0 0 / 0.28);
+    }
+    .px-btn-ghost {
+        --btn-bg: var(--c-panel-solid);
+        --btn-fg: var(--c-ink);
+        --frame: var(--c-line-strong);
+    }
+    .px-btn-ghost:hover {
+        --frame: var(--c-signal);
+        --btn-fg: var(--c-signal);
+    }
+    .px-btn-sm {
+        --px: 2px;
+        min-height: 30px;
+        padding: 0 10px;
+        gap: 6px;
+    }
+    .px-btn-icon {
+        --px: 2px;
+        width: 34px;
+        min-height: 34px;
+        padding: 0;
+    }
+    .px-btn.px-btn-ghost[aria-pressed='true'] {
+        --btn-bg: var(--c-signal);
+        --btn-fg: var(--c-on-signal);
+        --frame: var(--c-signal);
+    }
+
+    /* Tags / chips ---------------------------------------------- */
+    .px-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 7px 4px;
+        color: var(--c-ink-dim);
+        background: var(--c-panel-2);
+        box-shadow: inset 0 0 0 2px var(--c-line);
+        font-family: var(--font-pixel);
+        font-size: 12px;
+        line-height: 1;
+        -webkit-font-smoothing: none;
+    }
+    a.px-tag:hover {
+        color: var(--c-signal);
+        box-shadow: inset 0 0 0 2px var(--c-signal);
+    }
+    .px-tag-signal {
+        color: var(--c-signal);
+        box-shadow: inset 0 0 0 2px currentColor;
+        background: color-mix(in srgb, var(--c-signal) 10%, transparent);
+    }
+    .px-tag-amber {
+        color: var(--c-amber);
+        box-shadow: inset 0 0 0 2px currentColor;
+        background: color-mix(in srgb, var(--c-amber) 10%, transparent);
+    }
+
+    /* Eyebrow: "> LABEL" terminal caption ------------------------ */
+    .px-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--c-signal);
+        font-family: var(--font-pixel);
+        font-size: 12px;
+        line-height: 1.5;
+        letter-spacing: 1px;
+        -webkit-font-smoothing: none;
+    }
+    .px-eyebrow::before {
+        content: '>';
+        color: var(--c-ink-faint);
+    }
+
+    /* Status LED ------------------------------------------------- */
+    .led {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        flex-shrink: 0;
+        background: var(--c-signal);
+        box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--c-signal) 30%, transparent),
+            0 0 10px var(--c-signal);
+    }
+    .led-amber {
+        background: var(--c-amber);
+        box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--c-amber) 30%, transparent),
+            0 0 10px var(--c-amber);
+        animation: px-blink 1.2s steps(1, end) infinite;
+    }
+    .led-hot {
+        background: var(--c-hot);
+        box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--c-hot) 30%, transparent),
+            0 0 10px var(--c-hot);
+    }
+
+    /* Inputs ------------------------------------------------------ */
+    .px-input {
+        --px: 3px;
+        --frame: var(--c-line-strong);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 50px;
+        margin: var(--px);
+        padding: 0 14px;
+        color: var(--c-ink-dim);
+        background: var(--c-panel-solid);
+        box-shadow:
+            0 calc(-1 * var(--px)) 0 0 var(--frame),
+            0 var(--px) 0 0 var(--frame),
+            calc(-1 * var(--px)) 0 0 0 var(--frame),
+            var(--px) 0 0 0 var(--frame),
+            inset 3px 3px 0 0 rgb(0 0 0 / 0.12);
+    }
+    .px-input:focus-within {
+        --frame: var(--c-signal);
+        color: var(--c-signal);
+    }
+    .px-input input {
+        flex: 1;
+        min-width: 0;
+        height: 46px;
+        border: 0;
+        outline: 0;
+        color: var(--c-ink);
+        background: transparent;
+        caret-color: var(--c-signal);
+        font-size: 14px;
+    }
+    .px-input input::placeholder {
+        color: var(--c-ink-faint);
+    }
+    .px-input input::-webkit-search-cancel-button {
+        display: none;
+    }
+
+    /* Segmented progress bar ------------------------------------ */
+    .px-progress {
+        position: relative;
+        height: 12px;
+        padding: 2px;
+        background: var(--c-panel-solid);
+        box-shadow: inset 0 0 0 2px var(--c-line-strong);
+    }
+    .px-progress > span {
+        display: block;
+        height: 100%;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--c-signal) 0 6px,
+            transparent 6px 8px
+        );
+        transition: width 120ms steps(3, end);
+    }
+
+    /* Dashed pixel divider -------------------------------------- */
+    .px-divider {
+        height: 3px;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--c-line-strong) 0 6px,
+            transparent 6px 12px
+        );
+    }
+
+    /* Blinking block cursor ------------------------------------- */
+    .px-cursor::after {
+        content: '';
+        display: inline-block;
+        width: 0.55em;
+        height: 1em;
+        margin-left: 0.15em;
+        vertical-align: -0.12em;
+        background: currentColor;
+        animation: px-blink 1s steps(1, end) infinite;
+    }
+
+    /* Chromatic glitch for display type ------------------------- */
+    .px-glitch {
+        position: relative;
+        text-shadow:
+            3px 0 0 color-mix(in srgb, var(--c-hot) 75%, transparent),
+            -3px 0 0 color-mix(in srgb, var(--c-volt) 75%, transparent);
+        animation: px-glitch 5s steps(1, end) infinite;
+    }
+    @keyframes px-glitch {
+        0%,
+        88%,
+        100% {
+            transform: none;
+            clip-path: none;
+        }
+        89% {
+            transform: translate(-4px, 0);
+            clip-path: inset(10% 0 55% 0);
+        }
+        90% {
+            transform: translate(4px, 0);
+            clip-path: inset(60% 0 8% 0);
+        }
+        91% {
+            transform: none;
+            clip-path: none;
+        }
+        94% {
+            transform: translate(2px, 0);
+        }
+        95% {
+            transform: none;
+        }
+    }
+
+    /* CRT scanlines overlay ------------------------------------- */
+    .px-scanlines {
+        pointer-events: none;
+        background: repeating-linear-gradient(
+            0deg,
+            rgb(0 0 0 / 0.16) 0 1px,
+            transparent 1px 3px
+        );
+        mix-blend-mode: multiply;
+    }
+    :root:not([data-theme='dark']) .px-scanlines {
+        background: repeating-linear-gradient(
+            0deg,
+            rgb(20 40 25 / 0.05) 0 1px,
+            transparent 1px 3px
+        );
+    }
+
+    /* Skip link --------------------------------------------------- */
+    .skip-link {
+        position: fixed;
+        top: -100px;
+        left: 16px;
+        z-index: 100;
+        padding: 12px 20px;
+        color: var(--c-on-signal);
+        background: var(--c-signal);
+        font-family: var(--font-pixel);
+        font-size: 12px;
+    }
+    .skip-link:focus {
+        top: 10px;
+    }
+
+    /* Fixed top reading progress (segmented) -------------------- */
+    .reading-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 60;
+        height: 4px;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--c-signal) 0 10px,
+            transparent 10px 12px
+        );
+        box-shadow: 0 0 8px var(--c-signal);
+        pointer-events: none;
+    }
+
+    /* Pixel-stepped heading underline --------------------------- */
+    .px-title-bar {
+        display: inline-block;
+        padding-bottom: 8px;
+        background:
+            linear-gradient(var(--c-signal), var(--c-signal)) left bottom / 40%
+                3px no-repeat,
+            linear-gradient(var(--c-line-strong), var(--c-line-strong)) left
+                bottom / 100% 3px no-repeat;
+    }
+
+    /* Empty state ------------------------------------------------ */
+    .px-empty {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        padding: 56px 20px;
+        text-align: center;
+        color: var(--c-ink-dim);
+    }
+}

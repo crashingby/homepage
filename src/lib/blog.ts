@@ -276,7 +276,7 @@ function normalizePost(path: string, raw: string): BlogPost {
         series: series && seriesOrder
             ? { slug: series, label: seriesLabels[series] ?? series, order: seriesOrder }
             : undefined,
-        path: `/blog/${topic.slug}/${slug}`,
+        path: `/blog/${encodeURIComponent(topic.slug)}/${encodeURIComponent(slug)}`,
     }
 }
 
@@ -355,13 +355,26 @@ export function getRelatedBlogPosts(sourcePost: BlogPost, limit = 2) {
         .slice(0, limit)
 }
 
+function safeDecodeURIComponent(value: string) {
+    try {
+        return decodeURIComponent(value)
+    } catch {
+        return value
+    }
+}
+
 export function getBlogPost(topicSlug: string | undefined, slug: string) {
+    const decodedSlug = safeDecodeURIComponent(slug)
+    const decodedTopicSlug = topicSlug ? safeDecodeURIComponent(topicSlug) : undefined
+
     return posts.find((post) => {
+        const slugMatches = post.slug === slug || post.slug === decodedSlug
+        if (!slugMatches) return false
         if (topicSlug) {
-            return post.topic.slug === topicSlug && post.slug === slug
+            return post.topic.slug === topicSlug || post.topic.slug === decodedTopicSlug
         }
 
-        return post.slug === slug
+        return true
     })
 }
 
@@ -406,7 +419,10 @@ function wikiLinkToMarkdown(sourcePost: BlogPost, rawTarget: string) {
     const label =
         aliasPart?.trim() ||
         (headingTitle ? `${targetPost.title} > ${headingTitle}` : targetPost.title)
-    const href = `#${targetPost.path}${headingId ? `#${headingId}` : ''}`
+    const encodedHeading = headingId ? `#${encodeURIComponent(headingId)}` : ''
+    const href = `#${targetPost.path}${encodedHeading}`
+        .replace(/\(/g, '%28')
+        .replace(/\)/g, '%29')
 
     return `[${escapeMarkdownLinkText(label)}](${href})`
 }

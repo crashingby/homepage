@@ -16,10 +16,12 @@ import remarkMath from 'remark-math'
 import 'katex/dist/katex.min.css'
 import { getMarkdownHeadings } from '../lib/markdown'
 import { Icon } from './Icon'
+import { PixelSprite } from './pixel/PixelArt'
 
 type MarkdownPostProps = {
     content: string
     hiddenHeadingId?: string
+    mode?: 'article' | 'interview'
 }
 
 type CodeElementProps = {
@@ -331,15 +333,15 @@ function MermaidDiagram({ chart }: { chart: string }) {
                     securityLevel: 'strict',
                     theme: 'base',
                     themeVariables: {
-                        background: '#ffffff',
-                        primaryColor: '#e8eee5',
-                        primaryTextColor: '#252923',
-                        primaryBorderColor: '#77916e',
-                        lineColor: '#656b61',
-                        secondaryColor: '#f1eade',
-                        tertiaryColor: '#f8f7f4',
+                        background: '#fbfdf6',
+                        primaryColor: '#e4f2e8',
+                        primaryTextColor: '#15241b',
+                        primaryBorderColor: '#12884a',
+                        lineColor: '#45604e',
+                        secondaryColor: '#e2f1f5',
+                        tertiaryColor: '#f5f8ec',
                         fontFamily:
-                            'Inter, ui-sans-serif, system-ui, sans-serif',
+                            '"Fusion Pixel 12px Proportional SC", ui-sans-serif, system-ui, sans-serif',
                     },
                 })
 
@@ -506,9 +508,39 @@ function MarkdownLink({
     )
 }
 
+function InterviewBlockquote({
+    children,
+}: ComponentPropsWithoutRef<'blockquote'>) {
+    const plain = getNodeText(children).trim()
+    const isInterviewer = /^(问题|追问|Q|面试官)[：:\s]/i.test(plain)
+    return (
+        <div
+            className={`chat-msg ${isInterviewer ? 'chat-msg-interviewer' : 'chat-msg-candidate'}`}
+        >
+            <div className="chat-avatar" aria-hidden="true">
+                <PixelSprite
+                    name={isInterviewer ? 'interviewer' : 'me'}
+                    size={30}
+                />
+            </div>
+            <div className="chat-bubble-wrap">
+                <div className="chat-sender">
+                    <span>
+                        {isInterviewer
+                            ? 'INTERVIEWER // 面试官'
+                            : 'CRASHING_BY // 口述回答'}
+                    </span>
+                </div>
+                <div className="chat-bubble">{children}</div>
+            </div>
+        </div>
+    )
+}
+
 export const MarkdownPost = memo(function MarkdownPost({
     content,
     hiddenHeadingId,
+    mode = 'article',
 }: MarkdownPostProps) {
     const headingIdsByLine = new Map(
         getMarkdownHeadings(content).map((heading) => [
@@ -522,6 +554,8 @@ export const MarkdownPost = memo(function MarkdownPost({
             <ReactMarkdown
                 components={{
                     a: MarkdownLink,
+                    blockquote:
+                        mode === 'interview' ? InterviewBlockquote : undefined,
                     code: CodeBlock,
                     h1: createHeading(1, headingIdsByLine, hiddenHeadingId),
                     h2: createHeading(2, headingIdsByLine),

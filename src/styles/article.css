@@ -1,0 +1,218 @@
+/* ------------------------------------------------------------------
+ * Article & TOC layout (shared by BlogPostPage & InterviewChapterPage)
+ * ---------------------------------------------------------------- */
+@layer components {
+    .article-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 232px;
+        align-items: start;
+        gap: 32px;
+    }
+
+    .is-wide .article-layout {
+        grid-template-columns: minmax(0, 1fr) 232px;
+    }
+
+    .article-main {
+        min-width: 0;
+    }
+
+    .article-toc {
+        position: sticky;
+        top: 96px;
+        align-self: start;
+        min-width: 0;
+    }
+
+    .article-toc nav {
+        max-height: calc(100svh - 300px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--c-line-strong) transparent;
+        border-left: 2px solid var(--c-line);
+    }
+
+    .toc-group {
+        margin-bottom: 4px;
+    }
+
+    .toc-parent {
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .article-toc a {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        padding-right: 6px;
+        color: var(--c-ink-faint);
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        transition:
+            color 90ms steps(2, end),
+            background-color 90ms steps(2, end);
+    }
+
+    .article-toc a:hover {
+        color: var(--c-signal);
+    }
+
+    .article-toc a[aria-current='location'] {
+        color: var(--c-signal);
+        background: color-mix(in srgb, var(--c-signal) 12%, transparent);
+        box-shadow: inset 3px 0 0 var(--c-signal);
+    }
+
+    .toc-group.is-active .toc-parent > a {
+        color: var(--c-signal);
+    }
+
+    .toc-parent button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 28px;
+        flex-shrink: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--c-ink-faint);
+    }
+
+    .toc-parent button:hover:not(:disabled) {
+        color: var(--c-signal);
+    }
+
+    .toc-child a {
+        font-size: 11px;
+    }
+
+    .article-toc code {
+        font-family: var(--font-mono);
+        font-size: 0.92em;
+    }
+
+    .article-toc .katex {
+        font-size: 0.95em;
+    }
+
+    .mobile-toc-toggle {
+        display: none;
+    }
+
+    /* Equalizer pixel bars (MusicPlayer + Interview live call) */
+    .px-eq {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 14px;
+    }
+    .px-eq i {
+        display: block;
+        width: 3px;
+        background: currentColor;
+        animation: px-eq 700ms steps(4, end) infinite alternate;
+    }
+    .px-eq i:nth-child(1) {
+        height: 6px;
+        animation-delay: 0ms;
+    }
+    .px-eq i:nth-child(2) {
+        height: 14px;
+        animation-delay: 180ms;
+    }
+    .px-eq i:nth-child(3) {
+        height: 9px;
+        animation-delay: 340ms;
+    }
+    .px-eq i:nth-child(4) {
+        height: 12px;
+        animation-delay: 520ms;
+    }
+    @keyframes px-eq {
+        0% {
+            transform: scaleY(0.25);
+            transform-origin: bottom;
+        }
+        100% {
+            transform: scaleY(1);
+            transform-origin: bottom;
+        }
+    }
+
+    @keyframes px-spin {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    .px-spin {
+        animation: px-spin 6s steps(12, end) infinite;
+    }
+
+    @media (min-width: 1400px) {
+        .app-shell:has(.is-wide) {
+            max-width: 1380px;
+        }
+    }
+
+    @media (max-width: 1100px) {
+        .article-layout {
+            grid-template-columns: minmax(0, 1fr) 204px;
+            gap: 24px;
+        }
+    }
+
+    @media (max-width: 1000px) {
+        .article-layout,
+        .is-wide .article-layout {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+        }
+        .article-main {
+            grid-row: 2;
+        }
+        .article-toc {
+            grid-row: 1;
+            top: 76px;
+            z-index: 25;
+        }
+        .mobile-toc-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            min-height: 42px;
+            padding: 0 14px;
+            border: 0;
+            color: var(--c-ink);
+            background: var(--c-panel-solid);
+            font-family: var(--font-pixel);
+            font-size: 12px;
+        }
+        .toc-content {
+            display: none;
+        }
+        .article-toc.is-open .toc-content {
+            display: block;
+            padding: 12px 14px 14px;
+            border-top: 2px solid var(--c-line);
+        }
+        .article-toc nav {
+            max-height: 45svh;
+        }
+        .toc-desktop-only {
+            display: none;
+        }
+        .width-control {
+            display: none !important;
+        }
+    }
+}

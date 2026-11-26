@@ -1,12 +1,6 @@
-import './styles/global.css'
-import './styles/layout.css'
-import './styles/home.css'
-import './styles/blog.css'
-import './styles/markdown.css'
-import './styles/music.css'
-import './styles/interview.css'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { CircuitBackground } from './components/pixel/CircuitBackground'
 import { BlogIndexPage } from './pages/BlogIndexPage'
 import { BlogPostPage } from './pages/BlogPostPage'
 import { HomePage } from './pages/HomePage'
@@ -21,6 +15,7 @@ import { LegacyInterviewRedirect } from './pages/interview/LegacyInterviewRedire
 function App() {
     return (
         <HashRouter>
+            <CircuitBackground />
             <Routes>
                 <Route path="blog/topic/interview-guide" element={<LegacyInterviewRedirect />} />
                 <Route path="blog/interview-guide/:slug" element={<LegacyInterviewRedirect />} />

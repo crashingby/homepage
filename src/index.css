@@ -1,14 +1,213 @@
-:root {
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import 'tailwindcss';
+@import './styles/pixel.css';
+@import './styles/markdown.css';
+@import './styles/article.css';
+@import './styles/chat.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ------------------------------------------------------------------
+ * Design tokens
+ * Colors are runtime CSS variables so the light / dark switch keeps
+ * working; Tailwind utilities (bg-panel, text-signal …) map onto them.
+ * ---------------------------------------------------------------- */
+@theme {
+    --font-pixel:
+        'Fusion Pixel 12px Proportional SC', 'Press Start 2P', ui-monospace,
+        monospace;
+    --font-display:
+        'Press Start 2P', 'Fusion Pixel 12px Proportional SC', ui-monospace,
+        monospace;
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+        'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+        'Droid Sans Fallback', sans-serif;
+    --font-mono:
+        'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono',
+        monospace;
+
+    --animate-blink: px-blink 1s steps(1, end) infinite;
+    --animate-flicker: px-flicker 6s steps(1, end) infinite;
+    --animate-float: px-float 3.2s steps(4, end) infinite;
+
+    @keyframes px-blink {
+        0%,
+        49% {
+            opacity: 1;
+        }
+        50%,
+        100% {
+            opacity: 0;
+        }
+    }
+    @keyframes px-flicker {
+        0%,
+        92%,
+        100% {
+            opacity: 1;
+        }
+        93% {
+            opacity: 0.55;
+        }
+        95% {
+            opacity: 1;
+        }
+        97% {
+            opacity: 0.75;
+        }
+    }
+    @keyframes px-float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-4px);
+        }
+    }
 }
 
-#root {
-  min-height: 100svh;
+@theme inline {
+    --color-bg: var(--c-bg);
+    --color-bg-2: var(--c-bg-2);
+    --color-panel: var(--c-panel);
+    --color-panel-solid: var(--c-panel-solid);
+    --color-panel-2: var(--c-panel-2);
+    --color-ink: var(--c-ink);
+    --color-ink-dim: var(--c-ink-dim);
+    --color-ink-faint: var(--c-ink-faint);
+    --color-line: var(--c-line);
+    --color-line-strong: var(--c-line-strong);
+    --color-signal: var(--c-signal);
+    --color-volt: var(--c-volt);
+    --color-amber: var(--c-amber);
+    --color-hot: var(--c-hot);
+    --color-on-signal: var(--c-on-signal);
+    --color-screen: var(--c-screen);
 }
 
-body {
-  margin: 0;
+@layer base {
+    :root {
+        color-scheme: light;
+        /* "Daylight PCB" — pale solder mask, green copper. */
+        --c-bg: #e4ead3;
+        --c-bg-2: #d8e0c4;
+        --c-panel: rgb(244 247 233 / 0.92);
+        --c-panel-solid: #f5f8ec;
+        --c-panel-2: #e9eedb;
+        --c-ink: #15241b;
+        --c-ink-dim: #45604e;
+        --c-ink-faint: #6f8574;
+        --c-line: #b3c2a2;
+        --c-line-strong: #5c7a5e;
+        --c-signal: #12884a;
+        --c-volt: #0a7393;
+        --c-amber: #a96400;
+        --c-hot: #c1296a;
+        --c-on-signal: #f1fff5;
+        --c-shadow: #15241b;
+        --c-screen: #eef3e2;
+        /* canvas colours */
+        --c-trace: rgb(70 120 80 / 0.28);
+        --c-chip: rgb(40 70 50 / 0.16);
+        --c-rain: rgb(18 136 74 / 0.5);
+    }
+
+    :root[data-theme='dark'] {
+        color-scheme: dark;
+        /* "Night circuit" — inside the board, current glowing. */
+        --c-bg: #04070c;
+        --c-bg-2: #08101a;
+        --c-panel: rgb(8 14 22 / 0.88);
+        --c-panel-solid: #0a121c;
+        --c-panel-2: #101c29;
+        --c-ink: #d6f6e4;
+        --c-ink-dim: #8fb2a2;
+        --c-ink-faint: #5a776d;
+        --c-line: #1a302f;
+        --c-line-strong: #2c5a4e;
+        --c-signal: #3dff8e;
+        --c-volt: #3fd8ff;
+        --c-amber: #ffc043;
+        --c-hot: #ff4f9b;
+        --c-on-signal: #03140a;
+        --c-shadow: rgb(61 255 142 / 0.2);
+        --c-screen: #050b0f;
+        --c-trace: rgb(52 120 100 / 0.32);
+        --c-chip: rgb(40 90 80 / 0.2);
+        --c-rain: rgb(61 255 142 / 0.55);
+    }
+
+    html {
+        background: var(--c-bg);
+        color: var(--c-ink);
+        font-family: var(--font-sans);
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        scrollbar-color: var(--c-line-strong) var(--c-bg);
+    }
+
+    body {
+        min-width: 320px;
+    }
+
+    #root {
+        min-height: 100svh;
+    }
+
+    ::selection {
+        background: var(--c-signal);
+        color: var(--c-on-signal);
+    }
+
+    :focus-visible {
+        outline: 2px dashed var(--c-signal);
+        outline-offset: 3px;
+    }
+
+    a,
+    button,
+    input,
+    select {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    svg {
+        flex-shrink: 0;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+    ::-webkit-scrollbar-track {
+        background: var(--c-bg);
+    }
+    ::-webkit-scrollbar-thumb {
+        background: var(--c-line-strong);
+        border: 3px solid var(--c-bg);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--c-signal);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
 }

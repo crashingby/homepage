@@ -41,6 +41,7 @@ function Article({ post }: { post: BlogPost }) {
     useEffect(() => {
         document.title = `${post.title} — Crashing By`
     }, [post.title])
+
     useEffect(() => {
         if (!location.hash) return
         let id = location.hash.slice(1)
@@ -61,65 +62,59 @@ function Article({ post }: { post: BlogPost }) {
 
     return (
         <article
-            className={`blog-post${wide ? ' is-wide' : ''}${largeText ? ' large-text' : ''}`}
+            className={`blog-post space-y-6${wide ? ' is-wide' : ''}${largeText ? ' large-text' : ''}`}
         >
             <div
                 className="reading-progress"
                 style={{ width: `${progress}%` }}
                 aria-hidden="true"
             />
-            <div className="article-breadcrumb">
-                <Link to="/blog">笔记</Link>
-                <Icon name="chevron" size={13} />
-                <Link to={`/blog/topic/${post.topic.slug}`}>
+
+            <nav
+                className="article-breadcrumb flex flex-wrap items-center gap-2 font-pixel text-xs text-ink-dim"
+                aria-label="面包屑"
+            >
+                <span className="text-signal">~/</span>
+                <Link to="/blog" className="hover:text-signal">
+                    笔记
+                </Link>
+                <Icon name="chevron" size={11} className="text-ink-faint" />
+                <Link
+                    to={`/blog/topic/${post.topic.slug}`}
+                    className="hover:text-signal"
+                >
                     {post.topic.label}
                 </Link>
                 {post.category && (
                     <>
-                        <Icon name="chevron" size={13} />
-                        <Link to={categoryPath}>{post.category.label}</Link>
+                        <Icon
+                            name="chevron"
+                            size={11}
+                            className="text-ink-faint"
+                        />
+                        <Link to={categoryPath} className="hover:text-volt">
+                            {post.category.label}
+                        </Link>
                     </>
                 )}
-                <span className="breadcrumb-end">/ 阅读</span>
-            </div>
+                <span className="text-ink-faint">/ READ</span>
+            </nav>
+
             <div className="article-layout">
-                <div className="article-main">
-                    <header className="post-header">
-                        <p className="eyebrow">
-                            {post.topic.label} <span>/ FIELD NOTES</span>
-                        </p>
-                        <h1 id={duplicateTitle?.id}>{post.title}</h1>
-                        {post.summary && (
-                            <p className="post-summary">{post.summary}</p>
-                        )}
-                        <div className="post-meta">
-                            {post.date !== '1970-01-01' && (
-                                <time dateTime={post.date}>{post.date}</time>
-                            )}
-                            <span>
-                                {post.readingTime.replace(
-                                    ' min read',
-                                    ' 分钟阅读',
-                                )}
+                <div className="article-main space-y-8">
+                    <div className="px-frame px-solid px-drop overflow-hidden">
+                        <div className="flex items-center justify-between border-b-[3px] border-line-strong bg-panel-2 px-4 py-2 font-pixel text-xs">
+                            <span className="inline-flex items-center gap-2 text-signal">
+                                <span className="led" />
+                                FILE://{post.topic.slug.toUpperCase()}
                             </span>
-                        </div>
-                        <div className="article-header-bottom">
-                            <div className="tag-list" aria-label="文章标签">
-                                {post.tags.map((tag) => (
-                                    <Link
-                                        key={tag}
-                                        to={`/blog?q=${encodeURIComponent(tag)}`}
-                                    >
-                                        {tag}
-                                    </Link>
-                                ))}
-                            </div>
                             <div
-                                className="reading-controls"
+                                className="reading-controls flex items-center gap-1.5"
                                 aria-label="阅读设置"
                             >
                                 <button
                                     type="button"
+                                    className="px-btn px-btn-ghost px-btn-sm min-h-7 px-2 text-[11px]"
                                     aria-label="放大正文字号"
                                     aria-pressed={largeText}
                                     title="放大正文字号"
@@ -129,50 +124,120 @@ function Article({ post }: { post: BlogPost }) {
                                 </button>
                                 <button
                                     type="button"
-                                    className="width-control"
+                                    className="width-control px-btn px-btn-ghost px-btn-sm min-h-7 px-2"
                                     aria-label="加宽阅读区域"
                                     aria-pressed={wide}
                                     title="加宽阅读区域"
                                     onClick={() => setWide(!wide)}
                                 >
-                                    <Icon name="expand" size={16} />
+                                    <Icon name="expand" size={13} />
                                 </button>
                             </div>
                         </div>
-                    </header>
-                    <div className="article-content">
-                        <MarkdownPost
-                            content={content}
-                            hiddenHeadingId={duplicateTitle?.id}
-                        />
+
+                        <div className="p-5 sm:p-8 lg:p-10">
+                            <header className="space-y-4 border-b-[3px] border-dashed border-line-strong pb-7">
+                                <p className="px-eyebrow">
+                                    {post.topic.label} / FIELD_NOTES
+                                </p>
+                                <h1
+                                    id={duplicateTitle?.id}
+                                    className="scroll-mt-28 font-pixel text-2xl leading-[1.45] text-ink sm:text-4xl"
+                                >
+                                    {post.title}
+                                </h1>
+                                {post.summary && (
+                                    <p className="text-sm leading-8 text-ink-dim sm:text-base">
+                                        {post.summary}
+                                    </p>
+                                )}
+                                <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-ink-faint">
+                                    {post.date !== '1970-01-01' && (
+                                        <time dateTime={post.date}>
+                                            DATE: {post.date}
+                                        </time>
+                                    )}
+                                    <span>
+                                        TIME:{' '}
+                                        {post.readingTime.replace(
+                                            ' min read',
+                                            ' 分钟阅读',
+                                        )}
+                                    </span>
+                                </div>
+                                {post.tags.length > 0 && (
+                                    <div
+                                        className="flex flex-wrap gap-2 pt-1"
+                                        aria-label="文章标签"
+                                    >
+                                        {post.tags.map((tag) => (
+                                            <Link
+                                                key={tag}
+                                                to={`/blog?q=${encodeURIComponent(tag)}`}
+                                                className="px-tag"
+                                            >
+                                                #{tag}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
+                            </header>
+
+                            <div className="article-content">
+                                <MarkdownPost
+                                    content={content}
+                                    hiddenHeadingId={duplicateTitle?.id}
+                                />
+                            </div>
+
+                            <footer className="article-end mt-10 flex flex-col items-center gap-4 border-t-[3px] border-dashed border-line-strong pt-8 text-center">
+                                <span className="font-display text-lg text-signal">
+                                    ■ EOF
+                                </span>
+                                <p className="font-pixel text-xs text-ink-dim">
+                                    读到这里，谢谢你的时间。
+                                </p>
+                                <Link
+                                    to={categoryPath}
+                                    className="px-btn px-btn-ghost px-btn-sm"
+                                >
+                                    <Icon name="back" size={14} /> 回到
+                                    {post.category?.label ?? post.topic.label}
+                                </Link>
+                            </footer>
+                        </div>
                     </div>
-                    <footer className="article-end">
-                        <span className="end-mark">∎</span>
-                        <p>读到这里，谢谢你的时间。</p>
-                        <Link
-                            to={categoryPath}
-                            className="text-link"
-                        >
-                            <Icon name="back" size={16} /> 回到
-                            {post.category?.label ?? post.topic.label}
-                        </Link>
-                    </footer>
+
                     <BlogSeriesNav post={post} />
+
                     {related.length > 0 && (
-                        <section className="related-notes">
-                            <p className="eyebrow">KEEP EXPLORING</p>
-                            <h2>继续翻一翻</h2>
+                        <section className="related-notes space-y-4">
                             <div>
+                                <p className="px-eyebrow">KEEP_EXPLORING</p>
+                                <h2 className="mt-1 font-pixel text-xl text-ink">
+                                    继续翻一翻
+                                </h2>
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 {related.map((item) => (
-                                    <Link to={item.path} key={item.path}>
+                                    <Link
+                                        to={item.path}
+                                        key={item.path}
+                                        className="px-frame px-frame-thin px-solid px-hover flex items-center justify-between gap-4 p-4 font-pixel text-sm leading-relaxed text-ink hover:text-signal"
+                                    >
                                         <span>{item.title}</span>
-                                        <Icon name="arrow" size={18} />
+                                        <Icon
+                                            name="arrow"
+                                            size={15}
+                                            className="shrink-0 text-signal"
+                                        />
                                     </Link>
                                 ))}
                             </div>
                         </section>
                     )}
                 </div>
+
                 {headings.length > 0 && (
                     <ArticleTOC
                         headings={headings}
@@ -189,7 +254,8 @@ export function BlogPostPage() {
     const { slug, topicSlug } = useParams()
     const { search, hash } = useLocation()
     const post = slug ? getBlogPost(topicSlug, slug) : undefined
-    const legacyPath = !topicSlug && slug ? getLegacyInterviewPath(slug) : undefined
+    const legacyPath =
+        !topicSlug && slug ? getLegacyInterviewPath(slug) : undefined
     if (!post && legacyPath) {
         return <Navigate to={{ pathname: legacyPath, search, hash }} replace />
     }

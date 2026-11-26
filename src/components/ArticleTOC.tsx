@@ -52,18 +52,16 @@ export function ArticleTOC({
             aria-current={activeId === heading.id ? 'location' : undefined}
             onClick={() => {
                 setIsOpen(false)
-                document
-                    .getElementById(heading.id)
-                    ?.scrollIntoView({
-                        behavior: matchMedia('(prefers-reduced-motion: reduce)')
-                            .matches
-                            ? 'instant'
-                            : 'smooth',
-                        block: 'start',
-                    })
+                document.getElementById(heading.id)?.scrollIntoView({
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)')
+                        .matches
+                        ? 'instant'
+                        : 'smooth',
+                    block: 'start',
+                })
             }}
             style={{
-                paddingLeft: `${12 + Math.max(0, heading.level - baseLevel) * 12}px`,
+                paddingLeft: `${10 + Math.max(0, heading.level - baseLevel) * 10}px`,
             }}
         >
             <ReactMarkdown
@@ -81,7 +79,7 @@ export function ArticleTOC({
 
     return (
         <aside
-            className={`article-toc${isOpen ? ' is-open' : ''}`}
+            className={`article-toc px-frame px-frame-thin px-solid overflow-hidden${isOpen ? ' is-open' : ''}`}
             aria-label="文章目录"
         >
             <button
@@ -91,19 +89,27 @@ export function ArticleTOC({
                 aria-controls="article-toc-nav"
                 onClick={() => setIsOpen(!isOpen)}
             >
-                <span>
-                    <Icon name="list" size={17} /> 本文目录
+                <span className="inline-flex items-center gap-2">
+                    <Icon name="list" size={14} className="text-signal" />
+                    本文目录
                 </span>
-                <span>
-                    {Math.round(progress)}%{' '}
-                    <Icon name={isOpen ? 'close' : 'chevron'} size={16} />
+                <span className="inline-flex items-center gap-2 font-mono text-xs text-signal">
+                    {Math.round(progress)}%
+                    <Icon name={isOpen ? 'close' : 'chevron'} size={13} />
                 </span>
             </button>
-            <div className="toc-content">
-                <div className="toc-heading">
-                    <span>本文目录</span>
-                    <span className="mono">ON THIS PAGE</span>
+
+            <div className="toc-content p-3.5">
+                <div className="toc-desktop-only mb-3 flex items-center justify-between border-b-2 border-line pb-2.5 font-pixel text-xs">
+                    <span className="inline-flex items-center gap-2 text-ink">
+                        <span className="led" />
+                        目录
+                    </span>
+                    <span className="font-mono text-[10px] text-ink-faint">
+                        TOC
+                    </span>
                 </div>
+
                 <nav id="article-toc-nav" ref={navRef}>
                     {groups.map(({ heading, children }) => {
                         const activeGroup =
@@ -138,7 +144,7 @@ export function ArticleTOC({
                                         >
                                             <Icon
                                                 name="chevron"
-                                                size={13}
+                                                size={11}
                                                 style={{
                                                     transform: showChildren
                                                         ? 'rotate(90deg)'
@@ -161,19 +167,29 @@ export function ArticleTOC({
                         )
                     })}
                 </nav>
-                <div className="toc-progress">
-                    <div>
+
+                <div className="toc-desktop-only mt-4 space-y-2 border-t-2 border-dashed border-line pt-3">
+                    <div className="flex justify-between font-pixel text-[11px] text-ink-dim">
                         <span>阅读进度</span>
-                        <span className="mono">{Math.round(progress)}%</span>
+                        <span className="font-mono text-signal">
+                            {Math.round(progress)}%
+                        </span>
                     </div>
-                    <progress
-                        value={progress}
-                        max={100}
+                    <div
+                        className="px-progress"
+                        role="progressbar"
                         aria-label="阅读进度"
-                    />
+                        aria-valuenow={Math.round(progress)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                    >
+                        <span style={{ width: `${Math.round(progress)}%` }} />
+                    </div>
                 </div>
+
                 <button
-                    className="back-to-top"
+                    type="button"
+                    className="toc-desktop-only mt-3 w-full border-2 border-line bg-panel-2 py-1.5 font-pixel text-[11px] text-ink-dim hover:border-signal hover:text-signal"
                     onClick={() =>
                         window.scrollTo({
                             top: 0,
@@ -185,7 +201,7 @@ export function ArticleTOC({
                         })
                     }
                 >
-                    ↑ 回到顶部
+                    ↑ TOP
                 </button>
             </div>
         </aside>
