@@ -583,7 +583,7 @@ git rebase origin/main
 1. 找出 `feat` 和 `origin/main` 的共同祖先 `C1`，收集 `feat` 分支独有的待重放提交列表 `[C3, C4]`；
 2. 将 `HEAD` 临时移动到目标基底 `origin/main`（`C2`），进入临时的游离状态——此时 `feat` 分支指针**仍停在原处 `C4`**，旧历史完好无损；
 3. 按从旧到新的顺序，依次把 `C3`、`C4` 的改动像 `cherry-pick` 一样应用到当前 `HEAD` 上，分别生成全新哈希的 `C3'`、`C4'`；
-4. 所有提交都成功重放后，Git 才把 `feat` 指针一次性挪到 `C4'`，同时把变基前的位置记录在 `ORIG_HEAD` 中。
+4. 所有提交都成功重放后，Git 才把 `feat` 指针一次性挪到 `C4'`；旧的 `C3`、`C4` 并不会被立刻删除，而是保留在本地对象库与分支 `reflog` 中。
 
 ```mermaid
 flowchart LR
@@ -649,16 +649,21 @@ git rebase --continue
 
 **如果变基已经结束了，才发现中途冲突解错了怎么办？**
 
-哪怕已经走完所有 `--continue` 结束了变基，原来的旧提交依然安全地留在本地 `.git` 里。只要还没做其他破坏性指针操作，可以直接用 `ORIG_HEAD` 一键撤销整次变基：
+哪怕已经走完所有 `--continue` 结束了变基，原来的旧提交依然安全地留在本地 `.git` 里。稳妥的做法是先通过分支的 `reflog` 核对变基前的精确 SHA，创建一个临时恢复分支保住旧提交，确认内容无误后再决定是否回退当前分支：
 
 ```shell
-# 撤销刚刚完成的一次 rebase（先确认工作区无未提交改动）
-git reset --hard ORIG_HEAD
+# 1. 查看该分支指针的移动记录，找到 rebase 之前的那条提交哈希（如 a1b2c3d）
+git reflog show feat
 
-# 更通用的做法：查 reflog 找到 rebase (start) 之前的那一条记录再恢复
-git reflog
-git reset --hard HEAD@{5}
+# 2. 先建一个恢复分支保住变基前的提交，并用 git log / git diff 核对
+git branch recover/pre-rebase a1b2c3d
+git log --oneline recover/pre-rebase -n 5
+
+# 3. 确认工作区干净且旧历史无误后，再把当前分支回退到该位置（不再需要时可删掉临时分支）
+git reset --hard recover/pre-rebase
 ```
+
+> 有些资料会建议直接跑 `git reset --hard ORIG_HEAD`。虽然 `git rebase` 启动时会把原分支尖端写入 `ORIG_HEAD`，但 Git 官方手册明确指出，如果变基期间执行过 `git reset` 等会更新 `ORIG_HEAD` 的操作，它可能已经被覆盖；先用 `git reflog show <分支>` 核对再建分支保全，更不容易误操作。
 
 **为什么同一个冲突会连续弹好几次？实战减负技巧**
 
@@ -897,15 +902,14 @@ git switch -c feat/my-feature
 
 ### 已经在 `main` 上提交了 1 次，还没推送，想移到新分支
 
+前提是从 `main` 出发，且 `main` 没有在另一个 `worktree` 中被检出。先切到新分支，再直接把未检出的 `main` 指针挪回上一次提交；这样不需要 `reset --hard`，已暂存、未暂存和未跟踪文件都会完整保留：
+
 ```shell
-# 1. 在当前提交处创建新分支（保住这次提交）
-git branch feat/my-feature
+# 1. 基于当前提交创建并切到新分支
+git switch -c feat/my-feature
 
-# 2. 把 main 指针回退到上一次提交
-git reset --hard HEAD~1
-
-# 3. 切到新分支继续开发
-git switch feat/my-feature
+# 2. 把未检出的 main 指针挪回上一次提交（不动工作区与暂存区）
+git branch -f main HEAD~1
 ```
 
 ### `git push` 被拒绝，提示 `rejected (non-fast-forward)`
@@ -937,8 +941,9 @@ git rebase --continue   # 如果是 rebase 过程中；若该提交已被包含�
 git merge --abort
 git rebase --abort
 
-# 如果已经结束 rebase 才发现解错了，用 ORIG_HEAD 整体回退
-git reset --hard ORIG_HEAD
+# 如果已经结束 rebase 才发现解错了，先查分支 reflog 核对变基前的 SHA 并建恢复分支保住旧提交
+git reflog show <分支名>
+git branch recover/pre-rebase <变基前的SHA>
 ```
 
 ## 一页速查
